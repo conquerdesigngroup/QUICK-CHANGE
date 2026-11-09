@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Class-free dark variant driven by <html data-theme="dark"> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* -----------------------------------------------------------------------------
+   Theme tokens. Dark is the default; light mirrors it with soft greys.
+   Accents (purple + teal) are used sparingly so costume photos stand out.
+----------------------------------------------------------------------------- */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0a10;
+  --surface: #13121a;
+  --surface-2: #1b1a24;
+  --surface-3: #252331;
+  --border: #2a2836;
+  --border-strong: #3a3749;
+  --text: #f1eff8;
+  --muted: #a19db3;
+  --subtle: #6f6b82;
+  --primary: #b14dff;          /* neon purple */
+  --primary-strong: #c77bff;
+  --primary-soft: rgb(177 77 255 / 0.14);
+  --on-primary: #ffffff;
+  --accent: #19e3c8;           /* neon teal */
+  --accent-soft: rgb(25 227 200 / 0.12);
+  --success: #3ddc97;
+  --warning: #ffb547;
+  --danger: #ff5c7a;
+  --danger-soft: rgb(255 92 122 / 0.14);
+  --ring: rgb(177 77 255 / 0.55);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --glow: 0 0 0 1px rgb(177 77 255 / 0.35), 0 8px 28px rgb(177 77 255 / 0.35);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --surface-2: #f0eff4;
+  --surface-3: #e6e4ec;
+  --border: #e3e1ea;
+  --border-strong: #cfccda;
+  --text: #17151f;
+  --muted: #5d596d;
+  --subtle: #8a8699;
+  --primary: #8a2be2;
+  --primary-strong: #7414cc;
+  --primary-soft: rgb(138 43 226 / 0.1);
+  --on-primary: #ffffff;
+  --accent: #0aa892;
+  --accent-soft: rgb(10 168 146 / 0.12);
+  --success: #12a46b;
+  --warning: #c77800;
+  --danger: #d92d4f;
+  --danger-soft: rgb(217 45 79 / 0.1);
+  --ring: rgb(138 43 226 / 0.45);
+  --shadow: 0 1px 2px rgb(20 16 40 / 0.06), 0 8px 24px rgb(20 16 40 / 0.08);
+  --glow: 0 0 0 1px rgb(138 43 226 / 0.25), 0 8px 24px rgb(138 43 226 / 0.25);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --shadow-card: var(--shadow);
+  --shadow-glow: var(--glow);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--primary-soft);
+}
+
+/* Bottom tab bar respects the iPhone home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
