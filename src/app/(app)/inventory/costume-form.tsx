@@ -57,7 +57,10 @@ function toDraft(c?: CostumeData | null): Draft {
     show_year: c?.show_year ? String(c.show_year) : "",
     cost: c?.cost != null ? String(c.cost) : "",
     notes: c?.notes ?? "",
-    pieces: (c?.pieces ?? []).map((p) => ({
+    // A new costume starts with one piece and one size row, measurements open, so sizing is right there.
+    pieces: !c
+      ? [{ key: newKey(), item_id: null, notes: "", color_ids: [], material_ids: [], sizes: [{ key: newKey(), size_id: null, quantity: 1, measurements: {}, showMeasurements: true }] }]
+      : c.pieces.map((p) => ({
       key: newKey(),
       id: p.id,
       item_id: p.item_id,
@@ -111,7 +114,7 @@ function CostumeFormInner({ costume, shows }: { costume?: CostumeData | null; sh
   const addPiece = () =>
     setDraft((d) => ({
       ...d,
-      pieces: [...d.pieces, { key: newKey(), item_id: null, notes: "", color_ids: [], material_ids: [], sizes: [] }],
+      pieces: [...d.pieces, { key: newKey(), item_id: null, notes: "", color_ids: [], material_ids: [], sizes: [{ key: newKey(), size_id: null, quantity: 1, measurements: {}, showMeasurements: true }] }],
     }));
 
   const movePiece = (index: number, dir: -1 | 1) =>
@@ -141,14 +144,20 @@ function CostumeFormInner({ costume, shows }: { costume?: CostumeData | null; sh
       cost: draft.cost.trim().replace(/^\$/, ""),
       notes: draft.notes,
       tag_ids: draft.tag_ids,
-      pieces: draft.pieces.map((p) => ({
-        id: p.id,
-        item_id: p.item_id,
-        notes: p.notes,
-        color_ids: p.color_ids,
-        material_ids: p.material_ids,
-        sizes: p.sizes.map((s) => ({ size_id: s.size_id, quantity: s.quantity, measurements: s.measurements })),
-      })),
+      pieces: draft.pieces
+        .map((p) => ({
+          id: p.id,
+          item_id: p.item_id,
+          notes: p.notes,
+          color_ids: p.color_ids,
+          material_ids: p.material_ids,
+          // Untouched size rows (no size picked, nothing measured) are left out.
+          sizes: p.sizes
+            .filter((s) => s.size_id || Object.values(s.measurements).some((v) => v.trim()))
+            .map((s) => ({ size_id: s.size_id, quantity: s.quantity, measurements: s.measurements })),
+        }))
+        // So is a starter piece nobody filled in.
+        .filter((p) => p.id || p.item_id || p.notes.trim() || p.color_ids.length || p.material_ids.length || p.sizes.length),
     };
     const res = await saveCostume(payload);
     if (!res.ok) {
@@ -240,8 +249,8 @@ function CostumeFormInner({ costume, shows }: { costume?: CostumeData | null; sh
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3 px-1">
           <div>
-            <h2 className="font-semibold">Pieces</h2>
-            <p className="text-sm text-muted">Each part of the costume, with how many you have in each size.</p>
+            <h2 className="font-semibold">Pieces, sizes, and measurements</h2>
+            <p className="text-sm text-muted">Each part of the costume, how many you have in each size, and the measurements for that size.</p>
           </div>
         </div>
         {draft.pieces.map((piece, i) => (
@@ -383,7 +392,7 @@ function PieceEditor({
     const lastIdx = Math.max(-1, ...piece.sizes.map((s) => sizes.findIndex((z) => z.id === s.size_id)));
     const next = sizes.slice(lastIdx + 1).find((z) => !used.has(z.id)) ?? sizes.find((z) => !used.has(z.id));
     onChange({
-      sizes: [...piece.sizes, { key: newKey(), size_id: next?.id ?? null, quantity: 1, measurements: {}, showMeasurements: false }],
+      sizes: [...piece.sizes, { key: newKey(), size_id: next?.id ?? null, quantity: 1, measurements: {}, showMeasurements: piece.sizes.some((s) => s.showMeasurements) }],
     });
   };
 
@@ -418,7 +427,7 @@ function PieceEditor({
         </div>
 
         <div className="space-y-2">
-          <span className="block text-sm font-medium">Quantity by size</span>
+          <span className="block text-sm font-medium">Sizes, quantities, and measurements</span>
           {piece.sizes.map((s) => {
             const sizeName = sizes.find((z) => z.id === s.size_id)?.name ?? "size";
             return (
@@ -459,11 +468,12 @@ function PieceEditor({
                       aria-expanded={s.showMeasurements}
                       title="Measurements"
                       className={cn(
-                        "flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-3",
-                        s.showMeasurements || Object.values(s.measurements).some(Boolean) ? "text-primary" : "text-subtle",
+                        "flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium ring-1 hover:bg-surface-3",
+                        s.showMeasurements || Object.values(s.measurements).some(Boolean) ? "bg-primary-soft text-primary ring-primary/30" : "text-muted ring-border",
                       )}
                     >
                       <Ruler className="size-4" />
+                      <span className="hidden sm:inline">Measurements</span>
                     </button>
                   )}
                   <button
