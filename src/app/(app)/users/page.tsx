@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFrame } from "@/components/page-frame";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -10,12 +11,14 @@ export const metadata: Metadata = { title: "Users" };
 
 export default function UsersPage() {
   return (
-    <>
-      <PageHeader title="Users" description="Create accounts for your team. There is no public sign-up." />
-      <Suspense fallback={<ListSkeleton />}>
-        <UsersList />
-      </Suspense>
-    </>
+    <PageFrame>
+      <>
+        <PageHeader title="Users" description="Create accounts for your team. There is no public sign-up." />
+        <Suspense fallback={<ListSkeleton />}>
+          <UsersList />
+        </Suspense>
+      </>
+    </PageFrame>
   );
 }
 

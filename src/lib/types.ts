@@ -40,3 +40,22 @@ export type ActivityAction =
   | "check_in"
   | "photo_upload"
   | "login";
+
+export type ListEntry = {
+  id: string;
+  list_type: ListType;
+  name: string;
+  sort_order: number;
+  archived: boolean;
+  swatch_hex: string | null;
+  unit: string | null;
+};
+
+export type PhotoView = {
+  id: string;
+  url: string;
+  thumbUrl: string;
+  is_cover: boolean;
+};
+
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };

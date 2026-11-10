@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFrame } from "@/components/page-frame";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight, History, ListChecks, LogOut, Settings, UserCog, type LucideIcon } from "lucide-react";
@@ -22,27 +23,29 @@ function Row({ href, icon: Icon, label }: { href: string; icon: LucideIcon; labe
 
 export default function MorePage() {
   return (
-    <div className="mx-auto max-w-xl">
-      <PageHeader title="More" />
-      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-        <Row href="/lists" icon={ListChecks} label="Manage Lists" />
-        <Suspense fallback={<Skeleton className="m-3 h-10" />}>
-          <AdminRows />
-        </Suspense>
-        <Row href="/settings" icon={Settings} label="Account & Settings" />
+    <PageFrame>
+      <div className="mx-auto max-w-xl">
+        <PageHeader title="More" />
+        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+          <Row href="/lists" icon={ListChecks} label="Manage Lists" />
+          <Suspense fallback={<Skeleton className="m-3 h-10" />}>
+            <AdminRows />
+          </Suspense>
+          <Row href="/settings" icon={Settings} label="Account & Settings" />
+        </div>
+        <form action={signOut} className="mt-4">
+          <button
+            type="submit"
+            className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 text-danger transition-colors hover:bg-danger-soft"
+          >
+            <span className="flex size-9 items-center justify-center rounded-xl bg-danger-soft">
+              <LogOut className="size-[18px]" />
+            </span>
+            <span className="font-medium">Sign out</span>
+          </button>
+        </form>
       </div>
-      <form action={signOut} className="mt-4">
-        <button
-          type="submit"
-          className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 text-danger transition-colors hover:bg-danger-soft"
-        >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-danger-soft">
-            <LogOut className="size-[18px]" />
-          </span>
-          <span className="font-medium">Sign out</span>
-        </button>
-      </form>
-    </div>
+    </PageFrame>
   );
 }
 

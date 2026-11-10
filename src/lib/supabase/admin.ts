@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseUrl } from "@/lib/env";
+import type { Database } from "@/lib/database.types";
 
 /**
  * Service-role client. Bypasses RLS. Server-only, used for auth admin calls
@@ -11,7 +12,7 @@ export function createAdminClient() {
   if (!supabaseUrl || !key) {
     throw new Error("SUPABASE_SECRET_KEY is not set. Add it to the server environment to manage users.");
   }
-  return createClient(supabaseUrl, key, {
+  return createClient<Database>(supabaseUrl, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

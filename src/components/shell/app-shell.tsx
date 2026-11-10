@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { ArrowLeftRight, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Shirt, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggleButton } from "@/components/theme/theme-toggle";
@@ -100,7 +100,9 @@ export function AppShell({
           </main>
         </div>
 
-        <BottomTabBar />
+        <Suspense fallback={<BottomTabBarView pathname="" />}>
+          <BottomTabBar />
+        </Suspense>
       </div>
     </ShellContext>
   );
@@ -114,7 +116,10 @@ const TABS = [
 ];
 
 function BottomTabBar() {
-  const pathname = usePathname();
+  return <BottomTabBarView pathname={usePathname()} />;
+}
+
+function BottomTabBarView({ pathname }: { pathname: string }) {
   const moreActive = ["/more", "/lists", "/activity", "/users", "/settings"].some((p) => isActivePath(pathname, p));
 
   const tab = (t: (typeof TABS)[number]) => {

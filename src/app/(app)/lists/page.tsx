@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
-import { ListChecks } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/ui/page";
+import { PageFrame } from "@/components/page-frame";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
+import { getLists } from "@/lib/data";
+import { ListSkeleton, PageHeader } from "@/components/ui/page";
+import { ListsManager } from "./lists-manager";
 
 export const metadata: Metadata = { title: "Manage Lists" };
 
 export default function ListsPage() {
   return (
-    <>
-      <PageHeader title="Manage Lists" description="Categories, styles, sizes, colors, and every other picker." />
-      <EmptyState icon={ListChecks} title="Lists editor coming next">
-        Sizes, size fields, and conditions are already seeded. The tabbed editor is build step 4.
-      </EmptyState>
-    </>
+    <PageFrame>
+      <>
+        <PageHeader title="Manage Lists" description="The options behind every picker. Renaming updates it everywhere." />
+        <Suspense fallback={<ListSkeleton rows={6} />}>
+          <Lists />
+        </Suspense>
+      </>
+    </PageFrame>
   );
+}
+
+async function Lists() {
+  const me = await requireUser();
+  const entries = await getLists();
+  return <ListsManager entries={entries} isAdmin={me.role === "admin"} />;
 }

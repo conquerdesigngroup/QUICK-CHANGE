@@ -2,14 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS, isActivePath, type NavItem } from "./nav";
 import { useShell } from "./shell-context";
 
+/** usePathname reads the URL, so it sits behind Suspense; the fallback is the same link, not highlighted. */
 export function SidebarLink({ item }: { item: NavItem }) {
+  return (
+    <Suspense fallback={<SidebarLinkView item={item} active={false} />}>
+      <ActiveSidebarLink item={item} />
+    </Suspense>
+  );
+}
+
+function ActiveSidebarLink({ item }: { item: NavItem }) {
   const pathname = usePathname();
+  return <SidebarLinkView item={item} active={isActivePath(pathname, item.href)} />;
+}
+
+function SidebarLinkView({ item, active }: { item: NavItem; active: boolean }) {
   const { collapsed } = useShell();
-  const active = isActivePath(pathname, item.href);
   const Icon = item.icon;
   return (
     <Link

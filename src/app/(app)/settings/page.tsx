@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageFrame } from "@/components/page-frame";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { ThemeSelector } from "@/components/theme/theme-toggle";
@@ -20,17 +21,19 @@ function Section({ title, description, children }: { title: string; description?
 
 export default function SettingsPage() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title="Account & Settings" />
-      <div className="space-y-5">
-        <Section title="Appearance" description="Saved to your account. System follows your device.">
-          <ThemeSelector />
-        </Section>
-        <Suspense fallback={<Skeleton className="h-64" />}>
-          <AccountSections />
-        </Suspense>
+    <PageFrame>
+      <div className="mx-auto max-w-2xl">
+        <PageHeader title="Account & Settings" />
+        <div className="space-y-5">
+          <Section title="Appearance" description="Saved to your account. System follows your device.">
+            <ThemeSelector />
+          </Section>
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <AccountSections />
+          </Suspense>
+        </div>
       </div>
-    </div>
+    </PageFrame>
   );
 }
 

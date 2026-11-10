@@ -4,14 +4,21 @@ Costume inventory and check-out for the dance studio. Next.js (App Router) + Tai
 
 ## Status
 
-Stage 1, build steps 1 to 3 are in:
+Stage 1 build steps 1 to 10 are done and tested end to end against a local Supabase stack.
 
-- **App shell**: collapsible desktop sidebar, mobile/tablet bottom tab bar (Inventory, Check-Out, raised Add, Dancers, More), header theme toggle.
-- **Theme**: dark by default (near-black, neon purple + teal), light mode, follows the OS on first load, saved per user on their profile. No flash on load.
-- **Auth**: email + password, persistent sessions, no public sign-up. Admin creates accounts on **Users**, can edit name/email/role, deactivate (blocks sign-in, keeps history), and reset passwords. Login events are logged.
-- **Database** (`supabase/migrations`): the full Stage 1 schema, RLS on every table, activity-log triggers on every core table, derived costume status, and a full-text search document per costume.
-
-Next: Manage Lists (4), costumes + pieces CRUD (5), photos (6), search (7), dancers/classes (8), check-out (9), activity log page (10), polish + deploy (11).
+| Step | What | State |
+| --- | --- | --- |
+| 1 | Scaffold, theme (dark default, light, per user), responsive shell | Done |
+| 2 | Auth, roles, admin Users page | Done |
+| 3 | Schema, RLS, activity triggers | Done |
+| 4 | Manage Lists (add, rename, reorder, archive, admin delete) | Done |
+| 5 | Costumes and pieces with sizes, quantities, measurements | Done |
+| 6 | Photo uploads (resized in the browser) and galleries | Done |
+| 7 | Search (Postgres full text) and filters | Done |
+| 8 | Dancers and Classes | Done |
+| 9 | Check-out and check-in with partial returns and per-dancer assignment | Done |
+| 10 | Activity Log with filters and field-level before/after | Done |
+| 11 | Deploy to Vercel on quickchange.app | Needs the GitHub repo and Supabase project |
 
 ## Setup
 
@@ -65,3 +72,16 @@ On Vercel, add the same three env vars. `SUPABASE_SECRET_KEY` is server-only.
 - Non-admins can only change their own name and theme.
 
 `supabase/tests/behavior_test.sql` exercises these rules on plain Postgres (with `stub_supabase.sql`).
+
+## Bulk import
+
+`scripts/import-costumes.mjs` loads costumes from a CSV file. It signs in as a real
+user, so permissions and the activity log apply. See `supabase/sample/costumes.csv`
+for the format (one row per piece and size; rows that share a title become one costume).
+
+```bash
+QC_EMAIL=you@studio.com QC_PASSWORD='...' \
+  node --env-file=.env.local scripts/import-costumes.mjs supabase/sample/costumes.csv --dry-run
+```
+
+Drop `--dry-run` to write. Costumes whose title already exists are skipped, so it is safe to re-run.
