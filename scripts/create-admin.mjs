@@ -21,12 +21,12 @@ const { data, error } = await supabase.auth.admin.createUser({
   email,
   password,
   email_confirm: true,
-  user_metadata: { full_name: fullName, role: "admin" },
+  user_metadata: { full_name: fullName },
 });
 if (error) {
   console.error("Failed:", error.message);
   process.exit(1);
 }
 // The first account is made admin by the database; this also covers later admins.
-await supabase.from("profiles").update({ role: "admin" }).eq("id", data.user.id);
+await supabase.from("profiles").update({ role: "admin", active: true }).eq("id", data.user.id);
 console.log(`Admin ready: ${email}`);

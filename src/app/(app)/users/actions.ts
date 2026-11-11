@@ -30,15 +30,22 @@ export async function createUser(_prev: UserFormState, formData: FormData): Prom
   if (!isEmail(email)) return { error: "Enter a valid email." };
   if (password.length < 8) return { error: "Password needs at least 8 characters." };
 
-  const { error } = await createAdminClient().auth.admin.createUser({
+  const adminClient = createAdminClient();
+  const { data, error } = await adminClient.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name: fullName, role, created_by: admin.id },
+    user_metadata: { full_name: fullName },
   });
-  if (error) {
-    return { error: /already/i.test(error.message) ? "Someone already uses that email." : error.message };
+  if (error || !data.user) {
+    return { error: /already/i.test(error?.message ?? "") ? "Someone already uses that email." : (error?.message ?? "Couldn't create the account.") };
   }
+  // New accounts start deactivated (so a public sign-up can't get in). Set the role and switch this one on.
+  const { error: profileError } = await adminClient
+    .from("profiles")
+    .update({ role, active: true, created_by: admin.id, updated_by: admin.id })
+    .eq("id", data.user.id);
+  if (profileError) return { error: `Account created, but it couldn't be activated: ${profileError.message}` };
   revalidatePath("/users");
   return { ok: true, success: `${fullName} can now sign in.` };
 }
