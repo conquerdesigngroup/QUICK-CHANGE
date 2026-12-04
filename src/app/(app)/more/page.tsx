@@ -54,7 +54,7 @@ async function AdminRows() {
   if (profile?.role !== "admin") return null;
   return (
     <>
-      <Row href="/activity" icon={History} label="Activity Log" />
+      {profile.is_super_admin ? <Row href="/activity" icon={History} label="Audit Log" /> : null}
       <Row href="/users" icon={UserCog} label="Users" />
     </>
   );

@@ -41,7 +41,7 @@ export function UsersManager({ users, currentUserId }: { users: Profile[]; curre
               <p className="truncate text-sm text-muted">{u.email}</p>
             </div>
             <div className="flex items-center gap-2">
-              {u.role === "admin" ? <Badge tone="primary">Admin</Badge> : <Badge>Team member</Badge>}
+              {u.is_super_admin ? <Badge tone="primary">Super admin</Badge> : u.role === "admin" ? <Badge tone="primary">Admin</Badge> : <Badge>Team member</Badge>}
               {!u.active && <Badge tone="danger">Deactivated</Badge>}
             </div>
             <div className="ml-auto flex items-center gap-1">

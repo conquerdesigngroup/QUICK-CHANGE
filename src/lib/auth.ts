@@ -13,7 +13,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, theme, active, created_at, updated_at")
+    .select("id, full_name, email, role, theme, active, is_super_admin, created_at, updated_at")
     .eq("id", userId)
     .maybeSingle<Profile>();
   return data ?? null;
@@ -31,6 +31,13 @@ export async function requireUser(): Promise<Profile> {
 export async function requireAdmin(): Promise<Profile> {
   const profile = await requireUser();
   if (profile.role !== "admin") redirect("/inventory");
+  return profile;
+}
+
+/** Require the super admin (audit log access); everyone else goes back to Inventory. */
+export async function requireSuperAdmin(): Promise<Profile> {
+  const profile = await requireAdmin();
+  if (!profile.is_super_admin) redirect("/inventory");
   return profile;
 }
 

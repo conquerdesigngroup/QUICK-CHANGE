@@ -14,6 +14,7 @@ export async function UserMenu() {
         email={profile.email}
         initials={initials(profile)}
         role={profile.role}
+        superAdmin={profile.is_super_admin}
       />
     </>
   );
@@ -22,7 +23,7 @@ export async function UserMenu() {
 export async function AdminNav() {
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin" || !profile.active) return null;
-  return <AdminSidebarLinks />;
+  return <AdminSidebarLinks superAdmin={profile.is_super_admin} />;
 }
 
 export function UserMenuSkeleton() {
