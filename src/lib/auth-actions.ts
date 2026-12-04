@@ -33,6 +33,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
 
 export async function signOut() {
   const supabase = await createClient();
+  await supabase.rpc("log_account_event", { kind: "logout" });
   await supabase.auth.signOut();
   redirect("/login");
 }

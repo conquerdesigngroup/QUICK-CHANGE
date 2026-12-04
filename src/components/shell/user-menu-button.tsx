@@ -11,11 +11,13 @@ export function UserMenuButton({
   email,
   initials,
   role,
+  superAdmin,
 }: {
   name: string;
   email: string;
   initials: string;
   role: AppRole;
+  superAdmin?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function UserMenuButton({
             <p className="truncate font-medium">{name}</p>
             <p className="truncate text-xs text-muted">{email}</p>
             <p className="mt-1.5 text-[11px] font-semibold tracking-wide text-primary uppercase">
-              {role === "admin" ? "Admin" : "Team member"}
+              {superAdmin ? "Super admin" : role === "admin" ? "Admin" : "Team member"}
             </p>
           </div>
           <div className="p-1.5">

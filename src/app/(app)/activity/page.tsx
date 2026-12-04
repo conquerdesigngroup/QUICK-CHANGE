@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronDown, History } from "lucide-react";
 import { PageFrame } from "@/components/page-frame";
-import { requireAdmin } from "@/lib/auth";
+import { requireSuperAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { UUID_RE } from "@/lib/costumes";
 import type { ActivityAction } from "@/lib/types";
 import type { Json } from "@/lib/database.types";
 
-export const metadata: Metadata = { title: "Activity Log" };
+export const metadata: Metadata = { title: "Audit Log" };
 
 const PAGE_SIZE = 50;
 type SP = Record<string, string | string[] | undefined>;
@@ -31,6 +31,7 @@ const ACTIONS: Record<ActivityAction, { label: string; verb: string; tone: "neut
   check_in: { label: "Checked in", verb: "checked in", tone: "accent" },
   photo_upload: { label: "Photo", verb: "uploaded a photo to", tone: "neutral" },
   login: { label: "Sign-in", verb: "signed in", tone: "neutral" },
+  logout: { label: "Sign-out", verb: "signed out", tone: "neutral" },
 };
 
 const ENTITIES: Record<string, string> = {
@@ -78,7 +79,7 @@ function when(ts: string) {
 export default function ActivityPage({ searchParams }: PageProps<"/activity">) {
   return (
     <PageFrame>
-      <PageHeader title="Activity Log" description="Every change, check-out, and sign-in." />
+      <PageHeader title="Audit Log" description="Everything every user has done: every add, edit, delete, check-out, check-in, sign-in, and sign-out." />
       <Suspense fallback={<ListSkeleton rows={8} />}>
         <Feed searchParams={searchParams} />
       </Suspense>
@@ -87,7 +88,7 @@ export default function ActivityPage({ searchParams }: PageProps<"/activity">) {
 }
 
 async function Feed({ searchParams }: { searchParams: PageProps<"/activity">["searchParams"] }) {
-  await requireAdmin();
+  await requireSuperAdmin();
   const sp = (await searchParams) as SP;
   const supabase = await createClient();
 
@@ -220,9 +221,9 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/activity">["se
                     <span className="font-medium">{r.user_name || "Someone"}</span>{" "}
                     <span className="text-muted">
                       {meta.verb}
-                      {["login", "check_in", "check_out"].includes(r.action) ? "" : ` ${(ENTITIES[r.entity_type] ?? r.entity_type).toLowerCase()}`}
+                      {["login", "logout", "check_in", "check_out"].includes(r.action) ? "" : ` ${(ENTITIES[r.entity_type] ?? r.entity_type).toLowerCase()}`}
                     </span>{" "}
-                    {r.action !== "login" && r.entity_name ? <span className="font-medium">{r.entity_name}</span> : null}
+                    {!["login", "logout"].includes(r.action) && r.entity_name ? <span className="font-medium">{r.entity_name}</span> : null}
                   </span>
                   <span className="ml-auto whitespace-nowrap text-xs text-subtle">{when(r.occurred_at)}</span>
                 </div>

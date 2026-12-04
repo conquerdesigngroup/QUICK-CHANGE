@@ -14,6 +14,13 @@ function readRole(v: FormDataEntryValue | null): AppRole {
   return v === "admin" ? "admin" : "team_member";
 }
 
+/** A super admin's account can only be changed by that super admin. */
+async function guardSuperAdmin(targetId: string, me: { id: string }) {
+  if (targetId === me.id) return null;
+  const { data } = await createAdminClient().from("profiles").select("is_super_admin").eq("id", targetId).maybeSingle();
+  return data?.is_super_admin ? "Only the super admin can change this account." : null;
+}
+
 function isEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
@@ -60,6 +67,8 @@ export async function updateUser(_prev: UserFormState, formData: FormData): Prom
   const active = formData.get("active") === "on";
 
   if (!id) return { error: "Missing user." };
+  const blocked = await guardSuperAdmin(id, admin);
+  if (blocked) return { error: blocked };
   if (!fullName) return { error: "Enter a name." };
   if (!isEmail(email)) return { error: "Enter a valid email." };
   if (id === admin.id && (role !== "admin" || !active)) {
@@ -100,6 +109,8 @@ export async function resetUserPassword(_prev: UserFormState, formData: FormData
   const id = String(formData.get("id") ?? "");
   const password = String(formData.get("password") ?? "");
   if (!id) return { error: "Missing user." };
+  const blocked = await guardSuperAdmin(id, admin);
+  if (blocked) return { error: blocked };
   if (password.length < 8) return { error: "Password needs at least 8 characters." };
 
   const service = createAdminClient();

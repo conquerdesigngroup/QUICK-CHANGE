@@ -43,10 +43,10 @@ function SidebarLinkView({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /** Admin-only sidebar entries. Rendered by the server only for admins. */
-export function AdminSidebarLinks() {
+export function AdminSidebarLinks({ superAdmin }: { superAdmin: boolean }) {
   return (
     <>
-      {NAV_ITEMS.filter((i) => i.adminOnly).map((item) => (
+      {NAV_ITEMS.filter((i) => i.adminOnly && (superAdmin || !i.superAdminOnly)).map((item) => (
         <SidebarLink key={item.href} item={item} />
       ))}
     </>

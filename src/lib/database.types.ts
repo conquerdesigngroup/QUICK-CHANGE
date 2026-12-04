@@ -503,14 +503,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "active": boolean,"created_at": string,"created_by": string | null,"email": string,"full_name": string,"id": string,"role": Database["public"]['Enums']["app_role"],"theme": Database["public"]['Enums']["theme_pref"],"updated_at": string,"updated_by": string | null
+                    "active": boolean,"created_at": string,"created_by": string | null,"email": string,"full_name": string,"id": string,"is_super_admin": boolean,"role": Database["public"]['Enums']["app_role"],"theme": Database["public"]['Enums']["theme_pref"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"email"?: string,"full_name"?: string,"id": string,"role"?: Database["public"]['Enums']["app_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"updated_at"?: string,"updated_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"email"?: string,"full_name"?: string,"id": string,"is_super_admin"?: boolean,"role"?: Database["public"]['Enums']["app_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"email"?: string,"full_name"?: string,"id"?: string,"role"?: Database["public"]['Enums']["app_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"updated_at"?: string,"updated_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"email"?: string,"full_name"?: string,"id"?: string,"is_super_admin"?: boolean,"role"?: Database["public"]['Enums']["app_role"],"theme"?: Database["public"]['Enums']["theme_pref"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     
@@ -720,8 +720,14 @@ isOneToOne: false
 "list_entry_usage":
 { Args: { "p_id": string }; Returns: number
                            },
+"log_account_event":
+{ Args: { "kind": string }; Returns: undefined
+                           },
 "log_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"is_super_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "refresh_costume_search":
 { Args: { "cid": string }; Returns: undefined
@@ -734,7 +740,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "activity_action": "create"|"update"|"delete"|"archive"|"unarchive"|"check_out"|"check_in"|"photo_upload"|"login","app_role": "admin"|"team_member","costume_status": "available"|"partially_checked_out"|"checked_out","list_type": "category"|"style"|"tag"|"character"|"item"|"color"|"material"|"size"|"size_field"|"location"|"condition","photo_owner": "costume"|"piece"|"list_entry","recipient_type": "dancer"|"class","theme_pref": "system"|"dark"|"light"
+            "activity_action": "create"|"update"|"delete"|"archive"|"unarchive"|"check_out"|"check_in"|"photo_upload"|"login"|"logout","app_role": "admin"|"team_member","costume_status": "available"|"partially_checked_out"|"checked_out","list_type": "category"|"style"|"tag"|"character"|"item"|"color"|"material"|"size"|"size_field"|"location"|"condition","photo_owner": "costume"|"piece"|"list_entry","recipient_type": "dancer"|"class","theme_pref": "system"|"dark"|"light"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -854,7 +860,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activity_action": ["create", "update", "delete", "archive", "unarchive", "check_out", "check_in", "photo_upload", "login"],"app_role": ["admin", "team_member"],"costume_status": ["available", "partially_checked_out", "checked_out"],"list_type": ["category", "style", "tag", "character", "item", "color", "material", "size", "size_field", "location", "condition"],"photo_owner": ["costume", "piece", "list_entry"],"recipient_type": ["dancer", "class"],"theme_pref": ["system", "dark", "light"]
+            "activity_action": ["create", "update", "delete", "archive", "unarchive", "check_out", "check_in", "photo_upload", "login", "logout"],"app_role": ["admin", "team_member"],"costume_status": ["available", "partially_checked_out", "checked_out"],"list_type": ["category", "style", "tag", "character", "item", "color", "material", "size", "size_field", "location", "condition"],"photo_owner": ["costume", "piece", "list_entry"],"recipient_type": ["dancer", "class"],"theme_pref": ["system", "dark", "light"]
           }
         }
 } as const

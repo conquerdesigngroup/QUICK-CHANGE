@@ -11,6 +11,7 @@ export type Profile = {
   role: AppRole;
   theme: ThemePref;
   active: boolean;
+  is_super_admin: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -39,7 +40,8 @@ export type ActivityAction =
   | "check_out"
   | "check_in"
   | "photo_upload"
-  | "login";
+  | "login"
+  | "logout";
 
 export type ListEntry = {
   id: string;

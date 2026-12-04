@@ -26,5 +26,6 @@ export async function changeMyPassword(_prev: FormState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
+  await supabase.rpc("log_account_event", { kind: "password_change" });
   return { success: "Password updated." };
 }

@@ -27,7 +27,7 @@ async function UsersList() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, theme, active, created_at, updated_at")
+    .select("id, full_name, email, role, theme, active, is_super_admin, created_at, updated_at")
     .order("active", { ascending: false })
     .order("full_name");
   if (error) {
